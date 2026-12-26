@@ -151,6 +151,7 @@ exec:
 
 #---------------------------------------------------------------------------------
 createzip:
+	python3 arabic.py
 	@echo "Downloading appdata.zip ..."
 	@[ -d pkgfiles/USRDIR/CACHE ] || mkdir -p pkgfiles/USRDIR/CACHE
 	@rm -fr pkgfiles/USRDIR/CACHE/appdata.zip
