@@ -62,3 +62,32 @@ missing = have - set(T) - {''}
 print('left in English:', missing)
 open(P, 'w', encoding='utf-8').write(new)
 print('translated', n)
+import glob
+
+# system dialogs are drawn by the PS3 with its own font (no Arabic): keep their text English
+def english_dialogs():
+    call = re.compile(r'\b(show_dialog|show_message|init_progress_bar|osk_dialog_get_text)\s*\(')
+    count = 0
+    for path in glob.glob('source/*.c'):
+        s = open(path, encoding='utf-8', errors='surrogateescape').read()
+        spans = []
+        for m in call.finditer(s):
+            depth, i, quote = 1, m.end(), False
+            while depth and i < len(s):
+                c = s[i]
+                if quote:
+                    if c == '\\': i += 1
+                    elif c == '"': quote = False
+                elif c == '"': quote = True
+                elif c == '(': depth += 1
+                elif c == ')': depth -= 1
+                i += 1
+            spans.append((m.end(), i))
+        for a, b in reversed(spans):
+            part, n = re.subn(r'\b_\(("(?:[^"\\]|\\.)*")\)', r'\1', s[a:b])
+            count += n
+            s = s[:a] + part + s[b:]
+        open(path, 'w', encoding='utf-8', errors='surrogateescape').write(s)
+    print('dialog texts kept English:', count)
+
+english_dialogs()
